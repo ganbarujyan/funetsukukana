@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新島 船の着岸予想</title>
+<meta name="description" content="新島沖の波と風の予報から、東海汽船の大型客船・ジェット船が着岸できそうかを％で出す目安ページ。公式運航状況の確認が必須です。">
+<meta property="og:title" content="新島 船の着岸予想">
+<meta property="og:description" content="波と風の予報から着岸できそうかを％で表示。目安なので公式確認が必須です。">
+<meta property="og:type" content="website">
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#eef6f8;color:#123}
+header{background:#0b5e73;color:#fff;padding:20px 16px}
+h1{margin:0;font-size:22px}
+.warn{background:#fff3cd;border:2px solid #e0a800;margin:14px;padding:12px;border-radius:10px;font-weight:700}
+main{padding:0 14px 30px;max-width:720px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
+.pct{font-size:52px;font-weight:800}
+small{color:#456}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px solid #dde;text-align:center}
+a{color:#0b5e73;font-weight:700}
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.days button{flex:0 0 auto;padding:8px 10px;border-radius:999px;border:1px solid #0b5e73;background:#fff}
+.days button.on{background:#0b5e73;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>新島 船の着岸予想</h1><div>東海汽船 大型客船・ジェット船</div></header>
+<div class="warn">これは波と風の予報からの目安です。運航の保証ではありません。出発前に必ず東海汽船の公式運航状況を確認してください。</div>
+<main>
+<p><small id="fetched"></small></p>
+<div class="days" id="days"></div>
+<div id="out">予報を読み込んでいます…</div>
+<div class="card">
+<p><a href="https://www.tokaikisen.co.jp/schedule/" target="_blank" rel="noopener">東海汽船 公式運航状況</a></p>
+<p>決定の目安：ジェット船は当日朝6時頃、大型客船は当日9時以降（最終決定17時頃）</p>
+<p>新島村観光案内所 Instagram <a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">@niijima_info</a> では毎朝8:15頃に使用港・欠航が載ります。</p>
+<small>予報：Open-Meteo（新島沖）。予想は試作の判定基準による目安です。</small>
+</div>
+</main>
+<script>
+const LAT=34.38,LON=139.25;
+let DATA=null,SEL=0;
+function score(hours,waveLim,windLim){
+  const mw=Math.max(...hours.map(h=>h.wave??0));
+  const mwind=Math.max(...hours.map(h=>h.wind??0));
+  const mgust=Math.max(...hours.map(h=>h.gust??0));
+  const mswell=Math.max(...hours.map(h=>h.swell??0));
+  const mperiod=Math.max(...hours.map(h=>h.swellPeriod??0));
+  const minP=Math.min(...hours.map(h=>h.pressure??1013));
+  let p=100;
+  p-=Math.max(0,(mw/waveLim-0.45))*95;
+  p-=Math.max(0,(mwind/windLim-0.45))*55;
+  p-=Math.max(0,(mgust/(windLim*1.5)-0.55))*25;
+  if(mperiod>=9&&mswell>=1.2)p-=(mperiod-8)*2;
+  if(minP<1000)p-=(1000-minP)*0.25;
+  p=Math.round(Math.max(2,Math.min(98,p)));
+  const verdict=p>=85?'ほぼ着きそう':p>=65?'着きそう':p>=45?'五分五分・注意':'かなり厳しい';
+  return{p,verdict,mw,mwind,mgust,mswell,mperiod,minP};
+}
+function card(name,r){
+  const color=r.p>=65?'#178a4c':r.p>=45?'#d98a00':'#c0392b';
+  return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${r.p}%</div><div>${r.verdict}</div>
+  <small>最大波高 ${r.mw.toFixed(1)}m／最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s<br>
+  うねり ${r.mswell.toFixed(1)}m・周期 ${r.mperiod.toFixed(0)}秒／最低気圧 ${r.minP.toFixed(0)}hPa</small></div>`;
+}
+function render(){
+  const d=DATA[SEL];
+  document.querySelectorAll('.days button').forEach((b,i)=>b.classList.toggle('on',i===SEL));
+  const large=score(d.hours.filter(h=>h.hour>=8&&h.hour<=12),4.0,20);
+  const jet=score(d.hours.filter(h=>h.hour>=11&&h.hour<=14),2.5,15);
+  let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
+  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+card('大型客船',large)+card('ジェット船',jet)+
+  `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
+}
+async function load(){
+  const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Asia%2FTokyo&forecast_days=7`;
+  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,precipitation&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
+  const [m,w]=await Promise.all([fetch(marine).then(r=>r.json()),fetch(weather).then(r=>r.json())]);
+  const byDate={};
+  m.hourly.time.forEach((t,i)=>{
+    const date=t.slice(0,10),hour=+t.slice(11,13);
+    byDate[date]=byDate[date]||{date,hours:[]};
+    byDate[date].hours.push({hour,wave:m.hourly.wave_height[i],swell:m.hourly.swell_wave_height[i],swellPeriod:m.hourly.swell_wave_period[i],
+      wind:w.hourly.wind_speed_10m[i],gust:w.hourly.wind_gusts_10m[i],pressure:w.hourly.pressure_msl[i]});
+  });
+  DATA=Object.values(byDate).slice(0,7);
+  document.getElementById('fetched').textContent='予報を取得した時刻：'+new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'（開くたびに最新の予報を取りに行きます）';
+  const days=document.getElementById('days');
+  DATA.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.date.slice(5).replace('-','/');b.onclick=()=>{SEL=i;render()};days.appendChild(b)});
+  render();
+}
+load().catch(e=>{document.getElementById('out').textContent='予報を読み込めませんでした。時間をおいて開き直してください。'});
+</script>
+</body>
+</html>
