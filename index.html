@@ -100,7 +100,8 @@ function render(){
   const jetDown=score(d.hours.filter(h=>h.hour>=10&&h.hour<=12),2.5,15);
   const jetUp=score(d.hours.filter(h=>h.hour>=13&&h.hour<=15),2.5,15);
   let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
-  const largeDownHtml=LARGE_DOWN_OFF.has(d.date)?offCard('大型客船 下り（東京→新島）','この日は運休日です。'):card('大型客船 下り（東京→新島 8:35着）',largeDown);
+  const prevDate=new Date(d.date+'T00:00:00+09:00');prevDate.setDate(prevDate.getDate()-1);const prevStr=prevDate.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+  const largeDownHtml=LARGE_DOWN_OFF.has(prevStr)?offCard('大型客船 下り（東京→新島）','この日は運休日です（前夜の東京発が運休）。'):card('大型客船 下り（東京→新島 8:35着）',largeDown);
   const largeUpHtml=LARGE_UP_OFF.has(d.date)?offCard('大型客船 上り（新島→東京）','この日は運休日です。'):card('大型客船 上り（新島→東京 11:55発）',largeUp);
   const jetDownHtml=JET_B.has(d.date)?card('ジェット船 下り（東京→新島 11:25着）',jetDown):offCard('ジェット船 下り（東京→新島）','この日は新島寄港はありません（B運航日のみ寄港）。');
   const jetUpHtml=JET_B.has(d.date)?card('ジェット船 上り（新島→東京 13:35発）',jetUp):offCard('ジェット船 上り（新島→東京）','この日は新島寄港はありません（B運航日のみ寄港）。');
