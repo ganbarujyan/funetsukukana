@@ -78,13 +78,16 @@ function card(name,r){
 function render(){
   const d=DATA[SEL];
   document.querySelectorAll('.days button').forEach((b,i)=>b.classList.toggle('on',i===SEL));
-  const large=score(d.hours.filter(h=>h.hour>=8&&h.hour<=12),4.0,20);
-  const jet=score(d.hours.filter(h=>h.hour>=11&&h.hour<=14),2.5,15);
+  const largeDown=score(d.hours.filter(h=>h.hour>=7&&h.hour<=9),4.0,20);
+  const largeUp=score(d.hours.filter(h=>h.hour>=11&&h.hour<=13),4.0,20);
+  const jetDown=score(d.hours.filter(h=>h.hour>=10&&h.hour<=12),2.5,15);
+  const jetUp=score(d.hours.filter(h=>h.hour>=13&&h.hour<=15),2.5,15);
   let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
-  const largeHtml=LARGE_DOWN_OFF.has(d.date)?offCard('大型客船','この日は大型客船（東京→新島 8:35着）は運休日です。'):card('大型客船（東京→新島 8:35着）',large);
-  const jetHtml=JET_B.has(d.date)?card('ジェット船（東京→新島 11:25着／新島→東京 13:35発）',jet):offCard('ジェット船','この日はジェット船の新島寄港はありません（B運航日のみ寄港）。');
-  const upNote=LARGE_UP_OFF.has(d.date)?'<div class="card">大型客船（新島→東京 11:55発）はこの日運休日です。</div>':'';
-  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+largeHtml+jetHtml+upNote+
+  const largeDownHtml=LARGE_DOWN_OFF.has(d.date)?offCard('大型客船 下り（東京→新島）','この日は運休日です。'):card('大型客船 下り（東京→新島 8:35着）',largeDown);
+  const largeUpHtml=LARGE_UP_OFF.has(d.date)?offCard('大型客船 上り（新島→東京）','この日は運休日です。'):card('大型客船 上り（新島→東京 11:55発）',largeUp);
+  const jetDownHtml=JET_B.has(d.date)?card('ジェット船 下り（東京→新島 11:25着）',jetDown):offCard('ジェット船 下り（東京→新島）','この日は新島寄港はありません（B運航日のみ寄港）。');
+  const jetUpHtml=JET_B.has(d.date)?card('ジェット船 上り（新島→東京 13:35発）',jetUp):offCard('ジェット船 上り（新島→東京）','この日は新島寄港はありません（B運航日のみ寄港）。');
+  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
 async function load(){
