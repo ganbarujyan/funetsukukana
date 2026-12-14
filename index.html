@@ -36,7 +36,7 @@ a{color:#0b5e73;font-weight:700}
 <p><a href="https://www.tokaikisen.co.jp/schedule/" target="_blank" rel="noopener">東海汽船 公式運航状況</a></p>
 <p>決定の目安：ジェット船は当日朝6時頃、大型客船は当日9時以降（最終決定17時頃）</p>
 <p>新島村観光案内所 Instagram <a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">@niijima_info</a> では毎朝8:15頃に使用港・欠航が載ります。</p>
-<small>予報：Open-Meteo（新島沖）。予想は試作の判定基準による目安です。</small>
+<small>予報：Open-Meteo（新島沖）。運航日は東海汽船時刻表（2026/10/29〜2027/1/31）に基づきます。予想は試作の判定基準による目安です。</small>
 </div>
 </main>
 <script>
@@ -59,6 +59,10 @@ function score(hours,waveLim,windLim){
   const verdict=p>=85?'ほぼ着きそう':p>=65?'着きそう':p>=45?'五分五分・注意':'かなり厳しい';
   return{p,verdict,mw,mwind,mgust,mswell,mperiod,minP};
 }
+const JET_B=new Set(['2026-10-29','2026-10-30','2026-11-18','2026-11-25','2026-12-02','2026-12-09','2026-12-16','2026-12-17','2026-12-18','2027-01-06','2027-01-13','2027-01-20','2027-01-27']);
+const LARGE_DOWN_OFF=new Set(['2026-10-29','2026-11-17','2026-11-18','2026-11-24','2026-12-01','2026-12-08','2026-12-15','2026-12-16','2026-12-17','2027-01-05','2027-01-19','2027-01-26']);
+const LARGE_UP_OFF=new Set(['2026-10-30','2026-11-18','2026-11-19','2026-11-25','2026-12-02','2026-12-09','2026-12-16','2026-12-17','2026-12-18','2027-01-06','2027-01-20','2027-01-27']);
+function offCard(name,note){return `<div class="card"><h2>${name}</h2><div class="pct" style="color:#888">運休日</div><div>${note}</div></div>`}
 function card(name,r){
   const color=r.p>=65?'#178a4c':r.p>=45?'#d98a00':'#c0392b';
   return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${r.p}%</div><div>${r.verdict}</div>
@@ -71,7 +75,10 @@ function render(){
   const large=score(d.hours.filter(h=>h.hour>=8&&h.hour<=12),4.0,20);
   const jet=score(d.hours.filter(h=>h.hour>=11&&h.hour<=14),2.5,15);
   let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
-  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+card('大型客船',large)+card('ジェット船',jet)+
+  const largeHtml=LARGE_DOWN_OFF.has(d.date)?offCard('大型客船','この日は大型客船（東京→新島 8:35着）は運休日です。'):card('大型客船（東京→新島 8:35着）',large);
+  const jetHtml=JET_B.has(d.date)?card('ジェット船（東京→新島 11:25着／新島→東京 13:35発）',jet):offCard('ジェット船','この日はジェット船の新島寄港はありません（B運航日のみ寄港）。');
+  const upNote=LARGE_UP_OFF.has(d.date)?'<div class="card">大型客船（新島→東京 11:55発）はこの日運休日です。</div>':'';
+  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+largeHtml+jetHtml+upNote+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
 async function load(){
