@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0b5e73">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2220%22%20fill%3D%22%230b5e73%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2268%22%20font-size%3D%2252%22%20text-anchor%3D%22middle%22%3E%E2%9B%B4%3C/text%3E%3C/svg%3E">
-<title>新島 船の着岸予想</title>
+<title>新島 船・飛行機の予想</title>
 <meta name="description" content="新島沖の波と風の予報から、東海汽船の大型客船・ジェット船が着岸できそうかを％で出す目安ページ。公式運航状況の確認が必須です。">
 <meta property="og:title" content="新島 船の着岸予想">
 <meta property="og:description" content="波と風の予報から着岸できそうかを％で表示。目安なので公式確認が必須です。">
@@ -40,6 +40,7 @@ a{color:#0b5e73;font-weight:700}
 <div class="card">
 <p><a href="https://www.tokaikisen.co.jp/schedule/" target="_blank" rel="noopener">東海汽船 公式運航状況</a></p>
 <p><a href="https://www.tokaikisen.co.jp/boarding/reservation_flow/" target="_blank" rel="noopener">東海汽船 予約ページ</a>／<a href="https://www.tokaikisen.co.jp/boarding/timetable/" target="_blank" rel="noopener">時刻表</a></p>
+<p><a href="https://central-air.co.jp/user-guide.html" target="_blank" rel="noopener">新中央航空 予約案内</a>／<a href="https://central-air.co.jp/schedule-fee.html" target="_blank" rel="noopener">時刻表・運賃</a></p>
 <p>決定の目安：ジェット船は当日朝6時頃、大型客船は当日9時以降（最終決定17時頃）</p>
 <p>新島村観光案内所 Instagram <a href="https://www.instagram.com/niijima_info/" target="_blank" rel="noopener">@niijima_info</a> では毎朝8:15頃に使用港・欠航が載ります。</p>
 <small>予報：Open-Meteo（新島沖）。運航日は東海汽船時刻表（2026/10/29〜2027/1/31）に基づきます。予想は試作の判定基準による目安です。</small>
@@ -69,11 +70,27 @@ const JET_B=new Set(['2026-10-29','2026-10-30','2026-11-18','2026-11-25','2026-1
 const LARGE_DOWN_OFF=new Set(['2026-10-29','2026-11-17','2026-11-18','2026-11-24','2026-12-01','2026-12-08','2026-12-15','2026-12-16','2026-12-17','2027-01-05','2027-01-19','2027-01-26']);
 const LARGE_UP_OFF=new Set(['2026-10-30','2026-11-18','2026-11-19','2026-11-25','2026-12-02','2026-12-09','2026-12-16','2026-12-17','2026-12-18','2027-01-06','2027-01-20','2027-01-27']);
 function offCard(name,note){return `<div class="card"><h2>${name}</h2><div class="pct" style="color:#888">運休日</div><div>${note}</div></div>`}
+function flightScore(hours){
+  const mwind=Math.max(...hours.map(h=>h.wind??0));
+  const mgust=Math.max(...hours.map(h=>h.gust??0));
+  const minVis=Math.min(...hours.map(h=>h.vis??20000));
+  const mprecip=Math.max(...hours.map(h=>h.precip??0));
+  const mcloud=Math.max(...hours.map(h=>h.cloud??0));
+  let p=98;
+  p-=Math.max(0,(mwind-8))*4;
+  p-=Math.max(0,(mgust-14))*3;
+  if(minVis<5000)p-=(5000-minVis)/120;
+  if(mprecip>0.5)p-=Math.min(25,mprecip*6);
+  if(mcloud>80&&minVis<8000)p-=8;
+  p=Math.round(Math.max(2,Math.min(98,p)));
+  const verdict=p>=85?'ほぼ飛びそう':p>=65?'飛びそう':p>=45?'五分五分・注意':'かなり厳しい';
+  return{p,verdict,mw:0,mwind,mgust,mswell:0,mperiod:0,minP:0,flight:true,minVis,mprecip};
+}
 function card(name,r){
   const color=r.p>=65?'#178a4c':r.p>=45?'#d98a00':'#c0392b';
   return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${r.p}%</div><div>${r.verdict}</div>
-  <small>最大波高 ${r.mw.toFixed(1)}m／最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s<br>
-  うねり ${r.mswell.toFixed(1)}m・周期 ${r.mperiod.toFixed(0)}秒／最低気圧 ${r.minP.toFixed(0)}hPa</small></div>`;
+  <small>${r.flight?`最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s／視程 ${(r.minVis/1000).toFixed(1)}km／降水 ${r.mprecip.toFixed(1)}mm`:`最大波高 ${r.mw.toFixed(1)}m／最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s<br>
+  うねり ${r.mswell.toFixed(1)}m・周期 ${r.mperiod.toFixed(0)}秒／最低気圧 ${r.minP.toFixed(0)}hPa`}</small></div>`;
 }
 function render(){
   const d=DATA[SEL];
@@ -87,19 +104,21 @@ function render(){
   const largeUpHtml=LARGE_UP_OFF.has(d.date)?offCard('大型客船 上り（新島→東京）','この日は運休日です。'):card('大型客船 上り（新島→東京 11:55発）',largeUp);
   const jetDownHtml=JET_B.has(d.date)?card('ジェット船 下り（東京→新島 11:25着）',jetDown):offCard('ジェット船 下り（東京→新島）','この日は新島寄港はありません（B運航日のみ寄港）。');
   const jetUpHtml=JET_B.has(d.date)?card('ジェット船 上り（新島→東京 13:35発）',jetUp):offCard('ジェット船 上り（新島→東京）','この日は新島寄港はありません（B運航日のみ寄港）。');
-  document.getElementById('out').innerHTML=`<h2>${d.date}</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+
+  const flights=[['飛行機 201便（調布→新島 8:30発）',8,9],['飛行機 202便（新島→調布 9:30発）',9,10],['飛行機 203便（調布→新島 10:35発）',10,11],['飛行機 204便（新島→調布 11:35発）',11,12],['飛行機 205便（調布→新島 12:45発）',12,13],['飛行機 206便（新島→調布 13:45発）',13,14],['飛行機 207便（調布→新島 14:20発）',14,15],['飛行機 208便（新島→調布 15:20発）',15,16]];
+  const flightHtml='<h2>飛行機（調布⇔新島）</h2>'+flights.map(f=>card(f[0],flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])))).join('');
+  document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
 async function load(){
   const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${LAT}&longitude=${LON}&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period&timezone=Asia%2FTokyo&forecast_days=7`;
-  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,precipitation&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
+  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,visibility,precipitation,cloud_cover_low&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
   const [m,w]=await Promise.all([fetch(marine).then(r=>r.json()),fetch(weather).then(r=>r.json())]);
   const byDate={};
   m.hourly.time.forEach((t,i)=>{
     const date=t.slice(0,10),hour=+t.slice(11,13);
     byDate[date]=byDate[date]||{date,hours:[]};
     byDate[date].hours.push({hour,wave:m.hourly.wave_height[i],swell:m.hourly.swell_wave_height[i],swellPeriod:m.hourly.swell_wave_period[i],
-      wind:w.hourly.wind_speed_10m[i],gust:w.hourly.wind_gusts_10m[i],pressure:w.hourly.pressure_msl[i]});
+      wind:w.hourly.wind_speed_10m[i],gust:w.hourly.wind_gusts_10m[i],pressure:w.hourly.pressure_msl[i],vis:w.hourly.visibility[i],precip:w.hourly.precipitation[i],cloud:w.hourly.cloud_cover_low[i]});
   });
   DATA=Object.values(byDate).slice(0,7);
   document.getElementById('fetched').textContent='予報を取得した時刻：'+new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'（開くたびに最新の予報を取りに行きます）';
