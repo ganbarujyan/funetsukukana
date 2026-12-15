@@ -71,9 +71,9 @@ const LARGE_DOWN_OFF=new Set(['2026-10-29','2026-11-17','2026-11-18','2026-11-24
 const LARGE_UP_OFF=new Set(['2026-10-30','2026-11-18','2026-11-19','2026-11-25','2026-12-02','2026-12-09','2026-12-16','2026-12-17','2026-12-18','2027-01-06','2027-01-20','2027-01-27']);
 function offCard(name,note){return `<div class="card"><h2>${name}</h2><div class="pct" style="color:#888">運休日</div><div>${note}</div></div>`}
 function statusCard(name,st){
-  const label=st.status==='cancelled'?'欠航':st.status==='conditional'?'条件付き運航':st.status==='operated'?'運航決定':'運休日';
-  const color=st.status==='cancelled'?'#c0392b':st.status==='conditional'?'#d98a00':st.status==='operated'?'#178a4c':'#888';
-  return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${label}</div><div>${st.note||''}</div><small>実際の決定を表示しています（${STATUS.updated_at}時点）。予想％ではありません。</small></div>`;
+  const label=st.status==='cancelled'?'欠航':st.status==='conditional'?'条件付き運航':st.status==='operated'?'運航決定':st.status==='warning'?'欠航の可能性':'運休日';
+  const color=st.status==='cancelled'?'#c0392b':st.status==='conditional'||st.status==='warning'?'#d98a00':st.status==='operated'?'#178a4c':'#888';
+  return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${label}</div><div>${st.note||''}</div><small>${st.status==='warning'?'決定前の注意表示です':'実際の決定を表示しています'}（${STATUS.updated_at}時点）。</small></div>`;
 }
 function withStatus(key,name,fallback,date){
   if(STATUS&&STATUS.date===date&&STATUS[key])return statusCard(name,STATUS[key]);
