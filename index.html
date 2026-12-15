@@ -122,7 +122,7 @@ function render(){
   const nishikiScore=score(d.hours.filter(h=>h.hour>=7&&h.hour<=17),1.8,12);
   const nishikiHtml=withStatus('nishiki','連絡船にしき／さじま（新島⇔式根島）',card('連絡船にしき／さじま（新島⇔式根島 1日3往復）',nishikiScore),d.date);
   const flightHtml='<h2>飛行機（調布⇔新島）</h2>'+flights.map(f=>card(f[0],flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])))).join('');
-  document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+flightHtml+
+  document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
 async function load(){
