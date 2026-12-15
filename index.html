@@ -71,13 +71,13 @@ const JET_B=new Set(['2026-10-29','2026-10-30','2026-11-18','2026-11-25','2026-1
 const LARGE_DOWN_OFF=new Set(['2026-10-29','2026-11-17','2026-11-18','2026-11-24','2026-12-01','2026-12-08','2026-12-15','2026-12-16','2026-12-17','2027-01-05','2027-01-19','2027-01-26']);
 const LARGE_UP_OFF=new Set(['2026-10-30','2026-11-18','2026-11-19','2026-11-25','2026-12-02','2026-12-09','2026-12-16','2026-12-17','2026-12-18','2027-01-06','2027-01-20','2027-01-27']);
 function offCard(name,note){return `<div class="card"><h2>${name}</h2><div class="pct" style="color:#888">運休日</div><div>${note}</div></div>`}
-function statusCard(name,st){
-  const label=st.status==='cancelled'?'欠航':st.status==='conditional'?'条件付き運航':st.status==='operated'?'運航決定':st.status==='warning'?'欠航の可能性':'運休日';
+function statusCard(name,st,r){
+  const label=st.status==='cancelled'?'欠航':st.status==='conditional'?('条件付き運航'+(r?'（予想'+r.p+'％）':'')):st.status==='operated'?'運航決定':st.status==='warning'?'欠航の可能性':'運休日';
   const color=st.status==='cancelled'?'#c0392b':st.status==='conditional'||st.status==='warning'?'#d98a00':st.status==='operated'?'#178a4c':'#888';
   return `<div class="card"><h2>${name}</h2><div class="pct" style="color:${color}">${label}</div><div>${st.note||''}</div><small>${st.status==='warning'?'決定前の注意表示です':'実際の決定を表示しています'}（${STATUS.updated_at}時点）。</small></div>`;
 }
-function withStatus(key,name,fallback,date){
-  if(STATUS&&STATUS.date===date&&STATUS[key])return statusCard(name,STATUS[key]);
+function withStatus(key,name,fallback,date,r){
+  if(STATUS&&STATUS.date===date&&STATUS[key])return statusCard(name,STATUS[key],r);
   return fallback;
 }
 function flightScore(hours){
@@ -111,17 +111,17 @@ function render(){
   const jetUp=score(d.hours.filter(h=>h.hour>=13&&h.hour<=15),2.5,15);
   let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
   const prevDate=new Date(d.date+'T00:00:00+09:00');prevDate.setDate(prevDate.getDate()-1);const prevStr=prevDate.toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
-  const largeDownHtml=withStatus('large_down','大型客船 下り（東京→新島 8:35着）',LARGE_DOWN_OFF.has(prevStr)?offCard('大型客船 下り（東京→新島）','この日は運休日です（前夜の東京発が運休）。'):card('大型客船 下り（東京→新島 8:35着）',largeDown),d.date);
-  const largeUpHtml=withStatus('large_up','大型客船 上り（新島→東京 11:55発）',LARGE_UP_OFF.has(d.date)?offCard('大型客船 上り（新島→東京）','この日は運休日です。'):card('大型客船 上り（新島→東京 11:55発）',largeUp),d.date);
-  const jetDownHtml=withStatus('jet_down','ジェット船 下り（東京→新島 11:25着）',JET_B.has(d.date)?card('ジェット船 下り（東京→新島 11:25着）',jetDown):offCard('ジェット船 下り（東京→新島）','この日は新島寄港はありません（B運航日のみ寄港）。'),d.date);
-  const jetUpHtml=withStatus('jet_up','ジェット船 上り（新島→東京 13:35発）',JET_B.has(d.date)?card('ジェット船 上り（新島→東京 13:35発）',jetUp):offCard('ジェット船 上り（新島→東京）','この日は新島寄港はありません（B運航日のみ寄港）。'),d.date);
+  const largeDownHtml=withStatus('large_down','大型客船 下り（東京→新島 8:35着）',LARGE_DOWN_OFF.has(prevStr)?offCard('大型客船 下り（東京→新島）','この日は運休日です（前夜の東京発が運休）。'):card('大型客船 下り（東京→新島 8:35着）',largeDown),d.date,largeDown);
+  const largeUpHtml=withStatus('large_up','大型客船 上り（新島→東京 11:55発）',LARGE_UP_OFF.has(d.date)?offCard('大型客船 上り（新島→東京）','この日は運休日です。'):card('大型客船 上り（新島→東京 11:55発）',largeUp),d.date,largeUp);
+  const jetDownHtml=withStatus('jet_down','ジェット船 下り（東京→新島 11:25着）',JET_B.has(d.date)?card('ジェット船 下り（東京→新島 11:25着）',jetDown):offCard('ジェット船 下り（東京→新島）','この日は新島寄港はありません（B運航日のみ寄港）。'),d.date,jetDown);
+  const jetUpHtml=withStatus('jet_up','ジェット船 上り（新島→東京 13:35発）',JET_B.has(d.date)?card('ジェット船 上り（新島→東京 13:35発）',jetUp):offCard('ジェット船 上り（新島→東京）','この日は新島寄港はありません（B運航日のみ寄港）。'),d.date,jetUp);
   const flights=[['飛行機 201便（調布→新島 8:30発）',8,9],['飛行機 202便（新島→調布 9:30発）',9,10],['飛行機 203便（調布→新島 10:35発）',10,11],['飛行機 204便（新島→調布 11:35発）',11,12],['飛行機 205便（調布→新島 12:45発）',12,13],['飛行機 206便（新島→調布 13:45発）',13,14],['飛行機 207便（調布→新島 14:20発）',14,15],['飛行機 208便（新島→調布 15:20発）',15,16]];
   const dow=new Date(d.date+'T00:00:00+09:00').getDay();
   const azeriaScore=score(d.hours.filter(h=>h.hour>=11&&h.hour<=15),2.8,16);
   const azeriaName=dow===3?'下田船 フェリーあぜりあ':([2,5,0].includes(dow)?'下田船 フェリーあぜりあ（新島12:25発）':'下田船 フェリーあぜりあ（新島13:50発）');
-  const azeriaHtml=withStatus('azeria',azeriaName,dow===3?offCard(azeriaName,'水曜は運休日です。'):card(azeriaName,azeriaScore),d.date);
+  const azeriaHtml=withStatus('azeria',azeriaName,dow===3?offCard(azeriaName,'水曜は運休日です。'):card(azeriaName,azeriaScore),d.date,azeriaScore);
   const nishikiScore=score(d.hours.filter(h=>h.hour>=7&&h.hour<=17),1.8,12);
-  const nishikiHtml=withStatus('nishiki','連絡船にしき／さじま（新島⇔式根島）',card('連絡船にしき／さじま（新島⇔式根島 1日3往復）',nishikiScore),d.date);
+  const nishikiHtml=withStatus('nishiki','連絡船にしき／さじま（新島⇔式根島）',card('連絡船にしき／さじま（新島⇔式根島 1日3往復）',nishikiScore),d.date,nishikiScore);
   const flightHtml='<h2>飛行機（調布⇔新島）</h2>'+flights.map(f=>card(f[0],flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])))).join('');
   document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
