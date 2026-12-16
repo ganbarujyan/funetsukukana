@@ -32,6 +32,7 @@ a{color:#0b5e73;font-weight:700}
 </head>
 <body>
 <header><h1>新島 船の着岸予想</h1><div>東海汽船 大型客船・ジェット船</div></header>
+<div id="ptr" style="text-align:center;padding:0;color:#0b5e73;font-weight:700;overflow:hidden;height:0;transition:height .2s">↓ 引っ張って更新</div>
 <div class="warn">これは波と風の予報からの目安です。運航の保証ではありません。出発前に必ず東海汽船の公式運航状況を確認してください。</div>
 <main>
 <p><small id="fetched"></small></p>
@@ -144,6 +145,25 @@ async function load(){
   DATA.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.date.slice(5).replace('-','/');b.onclick=()=>{SEL=i;render()};days.appendChild(b)});
   render();
 }
+// 引っ張って更新（プル・トゥ・リフレッシュ）
+let ptrStartY=null,ptrPull=0;
+const ptrEl=document.getElementById('ptr');
+document.addEventListener('touchstart',e=>{
+  if(window.scrollY<=0)ptrStartY=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(ptrStartY===null)return;
+  ptrPull=e.touches[0].clientY-ptrStartY;
+  if(ptrPull>0&&window.scrollY<=0){
+    ptrEl.style.height=Math.min(ptrPull,70)+'px';
+    ptrEl.textContent=ptrPull>80?'離すと更新します':'↓ 引っ張って更新';
+  }
+},{passive:true});
+document.addEventListener('touchend',()=>{
+  if(ptrPull>80){ptrEl.textContent='更新しています…';location.reload();}
+  else ptrEl.style.height='0';
+  ptrStartY=null;ptrPull=0;
+});
 load().catch(e=>{document.getElementById('out').textContent='予報を読み込めませんでした。時間をおいて開き直してください。'});
 </script>
 </body>
