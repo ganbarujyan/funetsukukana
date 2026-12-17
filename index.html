@@ -121,8 +121,11 @@ function render(){
   const azeriaScore=score(d.hours.filter(h=>h.hour>=11&&h.hour<=15),2.8,16);
   const azeriaName=dow===3?'下田船 フェリーあぜりあ':([2,5,0].includes(dow)?'下田船 フェリーあぜりあ（新島12:25発）':'下田船 フェリーあぜりあ（新島13:50発）');
   const azeriaHtml=withStatus('azeria',azeriaName,dow===3?offCard(azeriaName,'水曜は運休日です。'):card(azeriaName,azeriaScore),d.date,azeriaScore);
-  const nishikiScore=score(d.hours.filter(h=>h.hour>=7&&h.hour<=17),2.4,15);
-  const nishikiHtml=withStatus('nishiki','連絡船にしき／さじま（新島⇔式根島）',card('連絡船にしき／さじま（新島⇔式根島 1日3往復）',nishikiScore),d.date,nishikiScore);
+  const nishiki1=score(d.hours.filter(h=>h.hour>=7&&h.hour<=10),2.4,15);
+  const nishiki2=score(d.hours.filter(h=>h.hour>=11&&h.hour<=14),2.4,15);
+  const nishiki3=score(d.hours.filter(h=>h.hour>=15&&h.hour<=17),2.4,15);
+  const nishikiCards=card('連絡船にしき／さじま 第1便（朝）',nishiki1)+card('連絡船にしき／さじま 第2便（昼）',nishiki2)+card('連絡船にしき／さじま 第3便（夕方）',nishiki3);
+  const nishikiHtml=withStatus('nishiki','連絡船にしき／さじま（新島⇔式根島）',nishikiCards,d.date,nishiki2);
   const flightHtml='<h2>飛行機（調布⇔新島）</h2>'+flights.map(f=>card(f[0],flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])))).join('');
   document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
