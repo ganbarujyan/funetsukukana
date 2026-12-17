@@ -59,12 +59,12 @@ function score(hours,waveLim,windLim){
   const mperiod=Math.max(...hours.map(h=>h.swellPeriod??0));
   const minP=Math.min(...hours.map(h=>h.pressure??1013));
   let p=100;
-  p-=Math.max(0,(mw/waveLim-0.45))*95;
-  p-=Math.max(0,(mwind/windLim-0.45))*55;
-  p-=Math.max(0,(mgust/(windLim*1.5)-0.55))*25;
+  p-=Math.max(0,(mw/waveLim-0.45))*70;
+  p-=Math.max(0,(mwind/windLim-0.45))*40;
+  p-=Math.max(0,(mgust/(windLim*1.5)-0.55))*15;
   if(mperiod>=9&&mswell>=1.2)p-=(mperiod-8)*2;
   if(minP<1000)p-=(1000-minP)*0.25;
-  p=Math.round(Math.max(2,Math.min(98,p)));
+  p=Math.round(Math.max(5,Math.min(98,p)));
   const verdict=p>=85?'ほぼ着きそう':p>=65?'着きそう':p>=45?'五分五分・注意':'かなり厳しい';
   return{p,verdict,mw,mwind,mgust,mswell,mperiod,minP};
 }
@@ -93,7 +93,7 @@ function flightScore(hours){
   if(minVis<5000)p-=(5000-minVis)/120;
   if(mprecip>0.5)p-=Math.min(25,mprecip*6);
   if(mcloud>80&&minVis<8000)p-=8;
-  p=Math.round(Math.max(2,Math.min(98,p)));
+  p=Math.round(Math.max(5,Math.min(98,p)));
   const verdict=p>=85?'ほぼ飛びそう':p>=65?'飛びそう':p>=45?'五分五分・注意':'かなり厳しい';
   return{p,verdict,mw:0,mwind,mgust,mswell:0,mperiod:0,minP:0,flight:true,minVis,mprecip};
 }
