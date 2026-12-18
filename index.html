@@ -79,6 +79,7 @@ function statusCard(name,st,r){
 }
 function withStatus(key,name,fallback,date,r){
   if(STATUS&&STATUS.date===date&&STATUS[key])return statusCard(name,STATUS[key],r);
+  if(STATUS&&STATUS.next&&STATUS.next.date===date&&STATUS.next[key])return statusCard(name,STATUS.next[key],r);
   return fallback;
 }
 function flightScore(hours){
