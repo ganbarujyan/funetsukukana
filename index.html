@@ -107,8 +107,8 @@ function card(name,r){
 function render(){
   const d=DATA[SEL];
   document.querySelectorAll('.days button').forEach((b,i)=>b.classList.toggle('on',i===SEL));
-  const largeDown=score(d.hours.filter(h=>h.hour>=7&&h.hour<=9),4.0,20);
-  const largeUp=score(d.hours.filter(h=>h.hour>=11&&h.hour<=13),4.0,20);
+  const largeDown=score(d.hours.filter(h=>h.hour>=7&&h.hour<=9),3.2,17);
+  const largeUp=score(d.hours.filter(h=>h.hour>=11&&h.hour<=13),3.2,17);
   const jetDown=score(d.hours.filter(h=>h.hour>=10&&h.hour<=12),2.5,15);
   const jetUp=score(d.hours.filter(h=>h.hour>=13&&h.hour<=15),2.5,15);
   let rows=d.hours.filter(h=>h.hour>=5&&h.hour<=17).map(h=>`<tr><td>${h.hour}時</td><td>${h.wave?.toFixed(1)??'-'}m</td><td>${h.swell?.toFixed(1)??'-'}m</td><td>${h.wind?.toFixed(1)??'-'}m/s</td><td>${h.gust?.toFixed(1)??'-'}</td></tr>`).join('');
