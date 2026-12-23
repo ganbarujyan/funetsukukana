@@ -29,6 +29,17 @@ header div{font-size:13px;opacity:.9}
 .sum-item i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
 .sum-item.ok i{background:#178a4c}.sum-item.ng i{background:#c0392b}.sum-item.warn2 i{background:#d98a00}.sum-item.off{color:#667}.sum-item.off i{background:#9aa7ad}
 .summary small{display:block;margin-top:7px}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum-card{background:#f7fbfc;border:1px solid #dbe9ec;border-radius:12px;padding:9px 10px;min-height:118px}
+.sum-head{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;margin-bottom:7px;color:#0b5e73}
+.sum-head svg{width:34px;height:24px;flex:0 0 auto}
+.sum-line{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
+.sum-line i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
+.sum-line.ok i{background:#178a4c}.sum-line.ng i{background:#c0392b}.sum-line.warn2 i{background:#d98a00}.sum-line.off{color:#667}.sum-line.off i{background:#9aa7ad}
+.sum-line b{margin-left:auto;font-size:14px}
+.sum-flights{display:grid;grid-template-columns:1fr 1fr;gap:1px 7px}
+.sum-flights .sum-line{font-size:12px}
+@media(max-width:360px){.sum-card{padding:8px}.sum-head{font-size:14px}.sum-line{font-size:12px}}
 main{padding:0 14px 30px;max-width:720px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
 .pct{font-size:52px;font-weight:800}
@@ -137,6 +148,27 @@ function sumItem(label,key,date,r,offLabel){
   return `<span class="sum-item ${cls}"><i></i>${label} ${text}</span>`;
 }
 function sumRow(name,items){return `<div class="sum-row"><div class="sum-name">${name}</div><div class="sum-items">${items}</div></div>`;}
+
+function sumLine(label,key,date,r,offLabel){
+  const st=statusFor(key,date)||(key.startsWith('nishiki')?statusFor('nishiki',date):null);
+  let text,cls,pct=r?r.p+'％':'';
+  if(st){
+    if(st.status==='operated'){text='運航';cls='ok';}
+    else if(st.status==='cancelled'){text='欠航';cls='ng';pct='';}
+    else if(st.status==='conditional'){text='条件付き';cls='warn2';}
+    else if(st.status==='weather'){text='天候調査中';cls='warn2';}
+    else if(st.status==='warning'){text='欠航の可能性';cls='warn2';pct='';}
+    else{text=offLabel||'運休日';cls='off';pct='';}
+  }else if(offLabel){text=offLabel;cls='off';pct='';}
+  else{text='予想';cls=r.p>=65?'ok':r.p>=45?'warn2':'ng';}
+  return `<div class="sum-line ${cls}"><i></i><span>${label} ${text}</span>${pct?`<b>${pct}</b>`:''}</div>`;
+}
+const ICONS={
+ship:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 28h48l-6 8H16z" fill="#0b5e73"/><path d="M18 28v-8h24v8M24 20v-6h16v6M44 14l6 6h-6" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M4 38c5-3 10-3 15 0s10 3 15 0 10-3 15 0 8 2 11 0" fill="none" stroke="#39a7bd" stroke-width="3" stroke-linecap="round"/></svg>`,
+plane:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M4 24 58 6 42 34l-8-12-14 6 5-9z" fill="#e8f4f7" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M20 29 58 6" stroke="#0b5e73" stroke-width="2"/></svg>`,
+jet:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M10 27h42l-7 7H18z" fill="#0b5e73"/><path d="M20 27l7-10h14l7 10M30 17v-5h10v5" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M2 20h13M0 26h10" stroke="#39a7bd" stroke-width="3" stroke-linecap="round"/></svg>`,
+ferry:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M12 28h40l-5 7H18z" fill="#0b5e73"/><path d="M20 28v-9h22v9M27 19v-5h10v5" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="24" r="2" fill="#fff"/><circle cx="36" cy="24" r="2" fill="#fff"/></svg>`};
+function sumCard(icon,title,body){return `<div class="sum-card"><div class="sum-head">${ICONS[icon]}<span>${title}</span></div>${body}</div>`;}
 function render(){
   const d=DATA[SEL];
   document.querySelectorAll('.days button').forEach((b,i)=>b.classList.toggle('on',i===SEL));
@@ -166,13 +198,12 @@ function render(){
   const flightScores=flights.map(f=>flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])));
   const todayStr=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
   const dateLabel=(d.date===todayStr?'今日 ':'')+d.date.slice(5).replace('-','/');
-  document.getElementById('summary').innerHTML=`<h2>${dateLabel} 運行状況まとめ</h2>`+
-    sumRow('大型船',sumItem('下り','large_down',d.date,largeDown,LARGE_DOWN_OFF.has(prevStr)?'運休日':null)+sumItem('上り','large_up',d.date,largeUp,LARGE_UP_OFF.has(d.date)?'運休日':null))+
-    sumRow('ジェット船',sumItem('下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumItem('上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし'))+
-    sumRow('飛行機',flightScores.map((r,i)=>sumItem(String(201+i)+'便','flight'+(201+i),d.date,r,null)).join(''))+
-    sumRow('にしき',sumItem('第1便','nishiki1',d.date,nishiki1,null)+sumItem('第2便','nishiki2',d.date,nishiki2,null)+sumItem('第3便','nishiki3',d.date,nishiki3,null))+
-    sumRow('あぜりあ',sumItem('下田船','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
-    `<small>詳しくは下へスクロール。決定が出ていない便は予想％です。</small>`;
+  document.getElementById('summary').innerHTML=`<h2>${dateLabel} 運行状況まとめ</h2><div class="sum-grid">`+
+    sumCard('ship','大型船',sumLine('下り','large_down',d.date,largeDown,LARGE_DOWN_OFF.has(prevStr)?'運休日':null)+sumLine('上り','large_up',d.date,largeUp,LARGE_UP_OFF.has(d.date)?'運休日':null))+
+    sumCard('plane','飛行機','<div class="sum-flights">'+flightScores.map((r,i)=>sumLine(String(201+i)+'便','flight'+(201+i),d.date,r,null)).join('')+'</div>')+
+    sumCard('jet','ジェット・あぜりあ',sumLine('ジェット下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumLine('ジェット上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし')+sumLine('あぜりあ','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
+    sumCard('ferry','にしき',sumLine('第1便','nishiki1',d.date,nishiki1,null)+sumLine('第2便','nishiki2',d.date,nishiki2,null)+sumLine('第3便','nishiki3',d.date,nishiki3,null))+
+    `</div><small>％は予想です。詳しくは下へスクロール。</small>`;
   document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
