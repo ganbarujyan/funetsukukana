@@ -38,8 +38,8 @@ header div{font-size:13px;opacity:.9}
 .sum-line i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
 .sum-line.ok i{background:#178a4c}.sum-line.ng i{background:#c0392b}.sum-line.warn2 i{background:#d98a00}.sum-line.off{color:#667}.sum-line.off i{background:#9aa7ad}
 .sum-line b{margin-left:auto;font-size:14px}
-.sum-flights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 7px}
-.sum-flights .sum-line{font-size:11.5px;gap:3px}.sum-flights .sum-line b{font-size:11.5px}.sum-flights .sum-line i{width:7px;height:7px}
+.sum-flights{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.sum-flights .sum-line{font-size:12.5px;line-height:1.4;gap:4px}.sum-flights .sum-line b{font-size:13px}.sum-flights .sum-line i{width:7px;height:7px}
 @media(max-width:360px){.sum-card{padding:8px}.sum-head{font-size:14px}.sum-line{font-size:12px}}
 main{padding:0 14px 30px;max-width:720px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
@@ -166,7 +166,7 @@ function sumLine(label,key,date,r,offLabel){
 }
 const ICONS={
 ship:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M8 28h48l-6 8H16z" fill="#0b5e73"/><path d="M18 28v-8h24v8M24 20v-6h16v6M44 14l6 6h-6" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M4 38c5-3 10-3 15 0s10 3 15 0 10-3 15 0 8 2 11 0" fill="none" stroke="#39a7bd" stroke-width="3" stroke-linecap="round"/></svg>`,
-plane:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M4 24 58 6 42 34l-8-12-14 6 5-9z" fill="#e8f4f7" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M20 29 58 6" stroke="#0b5e73" stroke-width="2"/></svg>`,
+plane:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M60 5v26" stroke="#0b5e73" stroke-width="3" stroke-linecap="round"/><path d="M8 23c8-5 24-7 38-5l12 3c2 1 2 4 0 5-12 3-34 3-46-1-3-1-3-1-4-2z" fill="#e8f4f7" stroke="#0b5e73" stroke-width="2.5" stroke-linejoin="round"/><path d="M29 18 21 5h9l9 13z" fill="#39a7bd" stroke="#0b5e73" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22 4 9h8l5 12z" fill="#39a7bd" stroke="#0b5e73" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 19h7l3 4h-10zM27 19h6v4h-6z" fill="#0b5e73"/><path d="M28 27l-3 6M42 27l3 6" stroke="#0b5e73" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="35" r="3" fill="#0b5e73"/><circle cx="46" cy="35" r="3" fill="#0b5e73"/><circle cx="59" cy="18" r="3" fill="#0b5e73"/></svg>`,
 jet:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M10 27h42l-7 7H18z" fill="#0b5e73"/><path d="M20 27l7-10h14l7 10M30 17v-5h10v5" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><path d="M2 20h13M0 26h10" stroke="#39a7bd" stroke-width="3" stroke-linecap="round"/></svg>`,
 ferry:`<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M12 28h40l-5 7H18z" fill="#0b5e73"/><path d="M20 28v-9h22v9M27 19v-5h10v5" fill="none" stroke="#0b5e73" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="24" r="2" fill="#fff"/><circle cx="36" cy="24" r="2" fill="#fff"/></svg>`};
 function sumCard(icon,title,body){return `<div class="sum-card"><div class="sum-head">${ICONS[icon]}<span>${title}</span></div>${body}</div>`;}
@@ -201,7 +201,7 @@ function render(){
   const dateLabel=(d.date===todayStr?'今日 ':'')+d.date.slice(5).replace('-','/');
   document.getElementById('summary').innerHTML=`<h2>${dateLabel} 運行状況まとめ</h2><div class="sum-grid">`+
     sumCard('ship','大型船',sumLine('下り','large_down',d.date,largeDown,LARGE_DOWN_OFF.has(prevStr)?'運休日':null)+sumLine('上り','large_up',d.date,largeUp,LARGE_UP_OFF.has(d.date)?'運休日':null))+
-    sumCard('plane','飛行機','<div class="sum-flights">'+flightScores.map((r,i)=>sumLine(String(201+i),'flight'+(201+i),d.date,r,null)).join('')+'</div>')+
+    sumCard('plane','飛行機','<div class="sum-flights">'+flightScores.map((r,i)=>sumLine(String(201+i)+'便','flight'+(201+i),d.date,r,null)).join('')+'</div>')+
     sumCard('jet','ジェット・あぜりあ',sumLine('下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumLine('上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし')+sumLine('あぜりあ','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
     sumCard('ferry','にしき',sumLine('第1便','nishiki1',d.date,nishiki1,null)+sumLine('第2便','nishiki2',d.date,nishiki2,null)+sumLine('第3便','nishiki3',d.date,nishiki3,null))+
     `</div><small>％は予想です。詳しくは下へスクロール。</small>`;
