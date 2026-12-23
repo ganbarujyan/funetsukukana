@@ -39,7 +39,7 @@ header div{font-size:13px;opacity:.9}
 .sum-line.ok i{background:#178a4c}.sum-line.ng i{background:#c0392b}.sum-line.warn2 i{background:#d98a00}.sum-line.off{color:#667}.sum-line.off i{background:#9aa7ad}
 .sum-line b{margin-left:auto;font-size:14px}
 .sum-flights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 7px}
-.sum-flights .sum-line{font-size:12px}
+.sum-flights .sum-line{font-size:11.5px;gap:3px}.sum-flights .sum-line b{font-size:11.5px}.sum-flights .sum-line i{width:7px;height:7px}
 @media(max-width:360px){.sum-card{padding:8px}.sum-head{font-size:14px}.sum-line{font-size:12px}}
 main{padding:0 14px 30px;max-width:720px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
@@ -201,8 +201,8 @@ function render(){
   const dateLabel=(d.date===todayStr?'今日 ':'')+d.date.slice(5).replace('-','/');
   document.getElementById('summary').innerHTML=`<h2>${dateLabel} 運行状況まとめ</h2><div class="sum-grid">`+
     sumCard('ship','大型船',sumLine('下り','large_down',d.date,largeDown,LARGE_DOWN_OFF.has(prevStr)?'運休日':null)+sumLine('上り','large_up',d.date,largeUp,LARGE_UP_OFF.has(d.date)?'運休日':null))+
-    sumCard('plane','飛行機','<div class="sum-flights">'+flightScores.map((r,i)=>sumLine(String(201+i)+'便','flight'+(201+i),d.date,r,null)).join('')+'</div>')+
-    sumCard('jet','ジェット・あぜりあ',sumLine('ジェット下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumLine('ジェット上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし')+sumLine('あぜりあ','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
+    sumCard('plane','飛行機','<div class="sum-flights">'+flightScores.map((r,i)=>sumLine(String(201+i),'flight'+(201+i),d.date,r,null)).join('')+'</div>')+
+    sumCard('jet','ジェット・あぜりあ',sumLine('下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumLine('上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし')+sumLine('あぜりあ','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
     sumCard('ferry','にしき',sumLine('第1便','nishiki1',d.date,nishiki1,null)+sumLine('第2便','nishiki2',d.date,nishiki2,null)+sumLine('第3便','nishiki3',d.date,nishiki3,null))+
     `</div><small>％は予想です。詳しくは下へスクロール。</small>`;
   document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
