@@ -29,15 +29,15 @@ header div{font-size:13px;opacity:.9}
 .sum-item i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
 .sum-item.ok i{background:#178a4c}.sum-item.ng i{background:#c0392b}.sum-item.warn2 i{background:#d98a00}.sum-item.off{color:#667}.sum-item.off i{background:#9aa7ad}
 .summary small{display:block;margin-top:7px}
-.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sum-card{background:#f7fbfc;border:1px solid #dbe9ec;border-radius:12px;padding:9px 10px;min-height:118px}
+.sum-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sum-card{min-width:0;overflow:hidden;background:#f7fbfc;border:1px solid #dbe9ec;border-radius:12px;padding:9px 10px;min-height:118px}
 .sum-head{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;margin-bottom:7px;color:#0b5e73}
 .sum-head svg{width:34px;height:24px;flex:0 0 auto}
 .sum-line{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;line-height:1.5;white-space:nowrap}
 .sum-line i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
 .sum-line.ok i{background:#178a4c}.sum-line.ng i{background:#c0392b}.sum-line.warn2 i{background:#d98a00}.sum-line.off{color:#667}.sum-line.off i{background:#9aa7ad}
 .sum-line b{margin-left:auto;font-size:14px}
-.sum-flights{display:grid;grid-template-columns:1fr 1fr;gap:1px 7px}
+.sum-flights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 7px}
 .sum-flights .sum-line{font-size:12px}
 @media(max-width:360px){.sum-card{padding:8px}.sum-head{font-size:14px}.sum-line{font-size:12px}}
 main{padding:0 14px 30px;max-width:720px;margin:auto}
