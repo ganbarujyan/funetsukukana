@@ -15,9 +15,20 @@
 <meta property="og:type" content="website">
 <style>
 body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#eef6f8;color:#123}
-header{background:#0b5e73;color:#fff;padding:20px 16px}
-h1{margin:0;font-size:22px}
-.warn{background:#fff3cd;border:2px solid #e0a800;margin:14px;padding:12px;border-radius:10px;font-weight:700}
+header{background:#0b5e73;color:#fff;padding:12px 16px}
+h1{margin:0;font-size:20px}
+header div{font-size:13px;opacity:.9}
+.warn{background:#fff3cd;border:2px solid #e0a800;margin:10px 0;padding:9px 11px;border-radius:10px;font-weight:700;font-size:14px;line-height:1.45}
+.summary{background:#fff;border-radius:14px;padding:11px 12px;margin:8px 0;box-shadow:0 2px 8px #0002}
+.summary h2{margin:0 0 8px;font-size:17px}
+.sum-row{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #e3edf0}
+.sum-row:first-of-type{border-top:0}
+.sum-name{font-weight:800;font-size:14px;line-height:1.25}
+.sum-items{display:flex;flex-wrap:wrap;gap:5px}
+.sum-item{display:inline-flex;align-items:center;gap:4px;background:#f2f7f8;border-radius:999px;padding:4px 8px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap}
+.sum-item i{width:9px;height:9px;border-radius:50%;background:#888;flex:0 0 auto}
+.sum-item.ok i{background:#178a4c}.sum-item.ng i{background:#c0392b}.sum-item.warn2 i{background:#d98a00}.sum-item.off{color:#667}.sum-item.off i{background:#9aa7ad}
+.summary small{display:block;margin-top:7px}
 main{padding:0 14px 30px;max-width:720px;margin:auto}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
 .pct{font-size:52px;font-weight:800}
@@ -33,10 +44,11 @@ a{color:#0b5e73;font-weight:700}
 <body>
 <header><h1>新島 船の着岸予想</h1><div>東海汽船 大型客船・ジェット船</div></header>
 <div id="ptr" style="text-align:center;padding:0;color:#0b5e73;font-weight:700;overflow:hidden;height:0;transition:height .2s">↓ 引っ張って更新</div>
-<div class="warn">これは波と風の予報からの目安です。運航の保証ではありません。出発前に必ず東海汽船の公式運航状況を確認してください。</div>
 <main>
-<p><small id="fetched"></small></p>
 <div class="days" id="days"></div>
+<section class="summary" id="summary" aria-label="運行状況まとめ"><h2>運行状況まとめ</h2><div>読み込んでいます…</div></section>
+<div class="warn">これは波と風の予報からの目安です。運航の保証ではありません。出発前に必ず東海汽船の公式運航状況を確認してください。</div>
+<p><small id="fetched"></small></p>
 <div id="out">予報を読み込んでいます…</div>
 <div class="card">
 <p><a href="https://www.tokaikisen.co.jp/schedule/" target="_blank" rel="noopener">東海汽船 公式運航状況</a></p>
@@ -104,6 +116,27 @@ function card(name,r){
   <small>${r.flight?`最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s／視程 ${(r.minVis/1000).toFixed(1)}km／降水 ${r.mprecip.toFixed(1)}mm`:`最大波高 ${r.mw.toFixed(1)}m／最大風速 ${r.mwind.toFixed(1)}m/s／突風 ${r.mgust.toFixed(1)}m/s<br>
   うねり ${r.mswell.toFixed(1)}m・周期 ${r.mperiod.toFixed(0)}秒／最低気圧 ${r.minP.toFixed(0)}hPa`}</small></div>`;
 }
+
+function statusFor(key,date){
+  if(STATUS&&STATUS.date===date&&STATUS[key])return STATUS[key];
+  if(STATUS&&STATUS.next&&STATUS.next.date===date&&STATUS.next[key])return STATUS.next[key];
+  return null;
+}
+function sumItem(label,key,date,r,offLabel){
+  const st=statusFor(key,date)||(key.startsWith('nishiki')?statusFor('nishiki',date):null);
+  let text,cls;
+  if(st){
+    if(st.status==='operated'){text='運航'+(r?'（予想'+r.p+'％）':'');cls='ok';}
+    else if(st.status==='cancelled'){text='欠航';cls='ng';}
+    else if(st.status==='conditional'){text='条件付き'+(r?'（予想'+r.p+'％）':'');cls='warn2';}
+    else if(st.status==='weather'){text='天候調査中'+(r?'（予想'+r.p+'％）':'');cls='warn2';}
+    else if(st.status==='warning'){text='欠航の可能性';cls='warn2';}
+    else{text=offLabel||'運休日';cls='off';}
+  }else if(offLabel){text=offLabel;cls='off';}
+  else{text='予想'+r.p+'％';cls=r.p>=65?'ok':r.p>=45?'warn2':'ng';}
+  return `<span class="sum-item ${cls}"><i></i>${label} ${text}</span>`;
+}
+function sumRow(name,items){return `<div class="sum-row"><div class="sum-name">${name}</div><div class="sum-items">${items}</div></div>`;}
 function render(){
   const d=DATA[SEL];
   document.querySelectorAll('.days button').forEach((b,i)=>b.classList.toggle('on',i===SEL));
@@ -130,6 +163,16 @@ function render(){
     withStatus('nishiki2','連絡船にしき 第2便（昼）',withStatus('nishiki','連絡船にしき 第2便（昼）',card('連絡船にしき 第2便（昼）',nishiki2),d.date,nishiki2),d.date,nishiki2)+
     withStatus('nishiki3','連絡船にしき 第3便（夕方）',withStatus('nishiki','連絡船にしき 第3便（夕方）',card('連絡船にしき 第3便（夕方）',nishiki3),d.date,nishiki3),d.date,nishiki3);
   const flightHtml='<h2>飛行機（調布⇔新島）</h2>'+flights.map((f,i)=>{const r=flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2]));return withStatus('flight'+(201+i),f[0],card(f[0],r),d.date,r)}).join('');
+  const flightScores=flights.map(f=>flightScore(d.hours.filter(h=>h.hour>=f[1]&&h.hour<=f[2])));
+  const todayStr=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+  const dateLabel=(d.date===todayStr?'今日 ':'')+d.date.slice(5).replace('-','/');
+  document.getElementById('summary').innerHTML=`<h2>${dateLabel} 運行状況まとめ</h2>`+
+    sumRow('大型船',sumItem('下り','large_down',d.date,largeDown,LARGE_DOWN_OFF.has(prevStr)?'運休日':null)+sumItem('上り','large_up',d.date,largeUp,LARGE_UP_OFF.has(d.date)?'運休日':null))+
+    sumRow('ジェット船',sumItem('下り','jet_down',d.date,jetDown,JET_B.has(d.date)?null:'寄港なし')+sumItem('上り','jet_up',d.date,jetUp,JET_B.has(d.date)?null:'寄港なし'))+
+    sumRow('飛行機',flightScores.map((r,i)=>sumItem(String(201+i)+'便','flight'+(201+i),d.date,r,null)).join(''))+
+    sumRow('にしき',sumItem('第1便','nishiki1',d.date,nishiki1,null)+sumItem('第2便','nishiki2',d.date,nishiki2,null)+sumItem('第3便','nishiki3',d.date,nishiki3,null))+
+    sumRow('あぜりあ',sumItem('下田船','azeria',d.date,azeriaScore,dow===3?'運休日':null))+
+    `<small>詳しくは下へスクロール。決定が出ていない便は予想％です。</small>`;
   document.getElementById('out').innerHTML=`<h2>${d.date}</h2><h2>船</h2>`+largeDownHtml+largeUpHtml+jetDownHtml+jetUpHtml+azeriaHtml+nishikiHtml+'<div class="links"><a href="https://x.com/niijima_nishiki" target="_blank" rel="noopener">連絡船にしき 公式Xで運航状況を見る</a></div>'+flightHtml+
   `<div class="card"><h3>時間ごとの予報</h3><table><tr><th>時刻</th><th>波</th><th>うねり</th><th>風</th><th>突風</th></tr>${rows}</table></div>`;
 }
