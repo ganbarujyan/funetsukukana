@@ -52,7 +52,7 @@
     "note": "新島11:55発・さるびあ丸（東京行）は就航です。出帆港は前浜（黒根）港です（東海汽船公式確認）",
     "status": "operated"
   },
-  "updated_at": "2026-12-23 09:10",
+  "updated_at": "2026-12-23 17:29",
   "nishiki1": {
     "status": "operated",
     "note": "連絡船にしきは全便就航です"
@@ -64,5 +64,12 @@
   "nishiki3": {
     "status": "operated",
     "note": "連絡船にしきは全便就航です"
+  },
+  "next": {
+    "date": "2026-12-24",
+    "large_down": {
+      "status": "operated",
+      "note": "12/23 22:00東京発。さるびあ丸は就航です（東海汽船公式確認）"
+    }
   }
 }
