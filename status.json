@@ -1,17 +1,56 @@
 {
   "date": "2026-12-24",
-  "updated_at": "2026-12-24 07:00",
-  "large_down": {"status": "conditional", "note": "12/23 22:00東京発・さるびあ丸は出航していますが、海上・港内状況等により接岸できない場合があります。使用港は前浜（黒根）港です（東海汽船公式確認）"},
-  "large_up": {"status": "conditional", "note": "新島11:55発・さるびあ丸（東京行）は出航予定ですが、海上・港内状況等により接岸できない場合があります。出帆港は前浜（黒根）港です（東海汽船公式確認）"},
-  "jet_down": {"status": "off", "note": "本日はジェット船の新島寄港はありません（東海汽船公式確認）"},
-  "jet_up": {"status": "off", "note": "本日はジェット船の新島寄港はありません（東海汽船公式確認）"},
-  "azeria": {"status": "cancelled", "note": "下田9:30発・新島13:50発（下田行）とも現地海上不良のため欠航です（東海汽船公式・うみそら便確認）"},
-  "flight201": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight202": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight203": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight204": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight205": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight206": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight207": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"},
-  "flight208": {"status": "operated", "note": "運航予定です（うみそら便6:58現在）"}
+  "updated_at": "2026-12-24 11:15",
+  "large_down": {
+    "status": "operated",
+    "note": "12/23 22:00東京発・さるびあ丸は就航し、前浜（黒根）港に着岸しました（東海汽船公式・うみそら便11:12確認）"
+  },
+  "large_up": {
+    "note": "新島11:55発・さるびあ丸（東京行）は出航予定ですが、海上・港内状況等により接岸できない場合があります。出帆港は前浜（黒根）港です（東海汽船公式確認）",
+    "status": "conditional"
+  },
+  "jet_down": {
+    "note": "本日はジェット船の新島寄港はありません（東海汽船公式確認）",
+    "status": "off"
+  },
+  "jet_up": {
+    "note": "本日はジェット船の新島寄港はありません（東海汽船公式確認）",
+    "status": "off"
+  },
+  "azeria": {
+    "status": "cancelled",
+    "note": "下田9:30発・新島13:50発（下田行）とも現地海上不良のため欠航です（東海汽船公式・うみそら便確認）"
+  },
+  "flight201": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight202": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight203": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight204": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight205": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight206": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight207": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  },
+  "flight208": {
+    "status": "operated",
+    "note": "運航予定です（うみそら便11:12現在）"
+  }
 }
