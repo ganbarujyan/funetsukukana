@@ -1,1 +1,32 @@
-{"date": "2027-01-01", "updated_at": "2027-01-01 06:30", "large_down": {"status": "cancelled", "note": "12/31 22:00東京発・さるびあ丸は低気圧通過に伴う海上不良のため新島欠航です（東海汽船公式06:30確認）"}, "large_up": {"status": "cancelled", "note": "新島11:55発・さるびあ丸は欠航です（東海汽船公式06:30確認）"}, "jet_down": {"status": "off", "note": "本日はジェット船の新島寄港はありません（東海汽船公式06:30確認）"}, "jet_up": {"status": "off", "note": "本日はジェット船の新島寄港はありません（東海汽船公式06:30確認）"}, "azeria": {"status": "cancelled", "note": "下田9:30発・新島12:25発とも低気圧通過に伴う海上不良のため欠航です（東海汽船公式06:30確認）"}}
+{
+  "date": "2027-01-01",
+  "updated_at": "2027-01-01 07:00",
+  "large_down": {
+    "note": "12/31 22:00東京発・さるびあ丸は低気圧通過に伴う海上不良のため新島欠航です（東海汽船公式06:30確認）",
+    "status": "cancelled"
+  },
+  "large_up": {
+    "note": "新島11:55発・さるびあ丸は欠航です（東海汽船公式06:30確認）",
+    "status": "cancelled"
+  },
+  "jet_down": {
+    "note": "本日はジェット船の新島寄港はありません（東海汽船公式06:30確認）",
+    "status": "off"
+  },
+  "jet_up": {
+    "note": "本日はジェット船の新島寄港はありません（東海汽船公式06:30確認）",
+    "status": "off"
+  },
+  "azeria": {
+    "note": "下田9:30発・新島12:25発とも低気圧通過に伴う海上不良のため欠航です（東海汽船公式06:30確認）",
+    "status": "cancelled"
+  },
+  "flight201": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight202": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight203": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight204": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight205": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight206": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight207": { "status": "operated", "note": "うみそら便06:58現在、運航です" },
+  "flight208": { "status": "operated", "note": "うみそら便06:58現在、運航です" }
+}
