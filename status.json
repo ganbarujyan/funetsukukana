@@ -1,1 +1,67 @@
-{"date":"2026-12-31","updated_at":"2026-12-31 09:00","large_down":{"status":"operated","note":"12/30 22:00東京発・さるびあ丸は前浜（黒根）港へ就航です（東海汽船公式09:00確認）"},"large_up":{"status":"operated","note":"新島11:55発・さるびあ丸は前浜（黒根）港から就航です（東海汽船公式09:00確認）"},"jet_down":{"status":"off","note":"本日はジェット船の新島寄港はありません（東海汽船公式09:00確認）"},"jet_up":{"status":"off","note":"本日はジェット船の新島寄港はありません（東海汽船公式09:00確認）"},"azeria":{"status":"operated","note":"下田9:30発・新島13:50発とも前浜（黒根）港で就航です（東海汽船公式09:00確認）"},"flight201":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight202":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight203":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight204":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight205":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight206":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight207":{"status":"operated","note":"運航です（うみそら便08:58現在）"},"flight208":{"status":"operated","note":"運航です（うみそら便08:58現在）"}}
+{
+ "azeria": {
+  "note": "下田9:30発・新島13:50発とも前浜（黒根）港で就航です（東海汽船公式09:00確認）",
+  "status": "operated"
+ },
+ "date": "2026-12-31",
+ "flight201": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight202": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight203": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight204": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight205": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight206": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight207": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "flight208": {
+  "note": "運航です（うみそら便08:58現在）",
+  "status": "operated"
+ },
+ "jet_down": {
+  "note": "本日はジェット船の新島寄港はありません（東海汽船公式09:00確認）",
+  "status": "off"
+ },
+ "jet_up": {
+  "note": "本日はジェット船の新島寄港はありません（東海汽船公式09:00確認）",
+  "status": "off"
+ },
+ "large_down": {
+  "note": "12/30 22:00東京発・さるびあ丸は前浜（黒根）港へ就航です（東海汽船公式09:00確認）",
+  "status": "operated"
+ },
+ "large_up": {
+  "note": "新島11:55発・さるびあ丸は前浜（黒根）港から就航です（東海汽船公式09:00確認）",
+  "status": "operated"
+ },
+ "next": {
+  "date": "2027-01-01",
+  "large_down": {
+   "note": "12/31 22:00東京発。低気圧通過に伴う海上不良のため新島欠航です（東海汽船公式確認）",
+   "status": "cancelled"
+  },
+  "large_up": {
+   "note": "前夜発の下り便が新島に寄港しないため、上り便（新島11:55発）も欠航です。公式の最終確認は明朝です。",
+   "status": "cancelled"
+  }
+ },
+ "updated_at": "2026-12-31 17:29"
+}
